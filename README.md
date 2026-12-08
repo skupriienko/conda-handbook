@@ -1,7 +1,24 @@
-# Conda World cheat sheet
+# conda-handbook
 
 ![Conda World cheat sheet](./conda_world_cheatsheet.png)
-Managing Conda, Miniconda, and Anaconda, Environments, Python, Configuration, Packages. Removing Packages or Environments
+
+Switching between `conda`, `miniconda`, `mamba`, and `conda-forge` flags often means hunting through docs just to clone an environment, export a lockfile, or clean unused tarballs. `conda-handbook` is a compact command reference for managing Conda installations, environments, channels, packages, and builds.
+
+## Quickstart
+
+Inspect the indexed `conda` commands offline:
+
+```bash
+python examples/quickstart.py
+```
+
+Common everyday workflow:
+
+```bash
+conda create -n py312 python=3.12 -y
+conda activate py312
+conda env export --from-history > environment.yml
+```
 
 ## Install Miniconda
 
@@ -237,3 +254,21 @@ conda update --channel defaults --all --yes
 `conda mambabuild .`	build the recipe with mambasolver
 
 `conda mambabuild myrecipe`	build the recipe with mambasolver
+
+## Technical Architecture & Specialist Reference
+
+- **Command Reference (`README.md`)**: Organizes `conda`, `mamba`, `conda-build`, and `conda-forge` CLI recipes by lifecycle stage (install, env management, channels, cleanup, packaging).
+- **Offline Verification (`tests/test_handbook.py`, `examples/quickstart.py`)**: Validates command coverage and documentation structure without executing mutating package installs.
+
+## When NOT to Use
+
+- Do not use legacy `conda-build` / `boa` commands if your team has standardized on `rattler-build` or `pixi` for modern conda-forge packaging.
+- Do not run `conda update --all` inside a pinned production environment without exporting a backup `environment.yml` first.
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
+
+## License
+
+See [LICENSE](LICENSE).
