@@ -27,7 +27,7 @@ conda env export --from-history > environment.yml
 ```bash
 wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda.sh
 bash ~/miniconda.sh -b -p $HOME/miniconda
-``` 
+```
 
 ### Install in jupyter notebook on Google Colab
 
@@ -50,8 +50,8 @@ conda update --channel defaults --all --yes
 
 #### Check conda and python version
 ```bash
-!conda --version 
-!python --version 
+!conda --version
+!python --version
 ```
 
 ## Managing Conda, Miniconda, and Anaconda
@@ -66,7 +66,7 @@ conda update --channel defaults --all --yes
 
 `conda update --all` Update all packages in the environment
 
-`conda update --all -y` Update all packages in the environment 
+`conda update --all -y` Update all packages in the environment
 
 ## Managing Environments
 
@@ -182,7 +182,7 @@ conda update --channel defaults --all --yes
 
 `conda install m2-patch posix`	Windows only
 
-`conda install --use-local click`	
+`conda install --use-local click`
 
 `conda skeleton pypi pyinstrument`
 
@@ -213,7 +213,7 @@ conda update --channel defaults --all --yes
 
 `anaconda upload my-notebook.ipynb` Upload my-notebook.ipynb to `http://notebooks.anaconda.org/<USERNAME>/my-notebook`
 
-### conda-build 
+### conda-build
 
 `conda-build .` Build a recipe from the current folder
 
@@ -221,7 +221,7 @@ conda update --channel defaults --all --yes
 
 `conda build gdal-feedstock	`
 
-`conda build sep`	
+`conda build sep`
 
 `conda-build --python 2.7 click`
 
@@ -236,11 +236,11 @@ conda update --channel defaults --all --yes
 ### conda sekeleton
 
 `conda skeleton pypi --pypi-url <mirror-url> package_name`
-  
+
 `conda skeleton pypi <package name on pypi>`
-  
+
 `conda skeleton pypi click`
-  
+
 `conda skeleton pypi --recursive pyinstrument`
 
 ### conda + jake
