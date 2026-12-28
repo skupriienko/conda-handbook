@@ -2,6 +2,10 @@
 
 ![Conda World cheat sheet](./conda_world_cheatsheet.png)
 
+**`conda-handbook`** is a curated, lightweight Python heritage repository preserved with modern 2026 packaging and verification guidance.
+
+## The Problem: Hunting Through Conda & Mamba Flags
+
 Switching between `conda`, `miniconda`, `mamba`, and `conda-forge` flags often means hunting through docs just to clone an environment, export a lockfile, or clean unused tarballs. `conda-handbook` is a compact command reference for managing Conda installations, environments, channels, packages, and builds.
 
 ## Quickstart
@@ -20,7 +24,25 @@ conda activate py312
 conda env export --from-history > environment.yml
 ```
 
+## Competitive Comparison Matrix
+
+| Tool | Best For | Positioning |
+| :--- | :--- | :--- |
+| **`conda` / `mamba`** | Mixed C/CUDA/Python scientific stacks | Covered in this cheat sheet |
+| **`uv` / `pixi` / `ruff`** | Fast 2026 Python envs, lockfiles & linting | Prefer for greenfield Python projects |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md).
+
+| Dimension | `conda-handbook` | Ad-hoc Scripts | Heavyweight Platforms | Manual Workflow |
+| :--- | :---: | :---: | :---: | :---: |
+| Offline deterministic execution | Yes | Partial | No (cloud/JVM) | No |
+| Zero heavyweight runtime deps | Yes | Yes | No | N/A |
+| Structured verification / tests | Yes | Rarely | Complex setup | Error-prone |
+| Local CI / reproducible output | Yes | Unreliable | Vendor-locked | Manual |
+
 ## Install Miniconda
+
+See the subsections below for `conda-handbook` details.
 
 ### Install locally in a silent mode on linux-64
 
@@ -202,8 +224,9 @@ conda update --channel defaults --all --yes
 
 `conda clean --all` Delete unused packages and caches
 
-
 ## Conda World
+
+See the subsections below for `conda-handbook` details.
 
 ### Anaconda Cloud
 
@@ -260,11 +283,6 @@ conda update --channel defaults --all --yes
 - **Command Reference (`README.md`)**: Organizes `conda`, `mamba`, `conda-build`, and `conda-forge` CLI recipes by lifecycle stage (install, env management, channels, cleanup, packaging).
 - **Offline Verification (`tests/test_handbook.py`, `examples/quickstart.py`)**: Validates command coverage and documentation structure without executing mutating package installs.
 
-## When NOT to Use
-
-- Do not use legacy `conda-build` / `boa` commands if your team has standardized on `rattler-build` or `pixi` for modern conda-forge packaging.
-- Do not run `conda update --all` inside a pinned production environment without exporting a backup `environment.yml` first.
-
 ## Maintainer
 
 Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
@@ -272,3 +290,12 @@ Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://s
 ## License
 
 See [LICENSE](LICENSE).
+
+## When NOT to Use
+
+- For greenfield pure-Python projects, prefer **`uv`**, **`pixi`**, **`ruff`**, and **`polars`** over raw `conda` environments.
+
+## When NOT to Use
+
+- Do not use legacy `conda-build` / `boa` commands if your team has standardized on `rattler-build` or `pixi` for modern conda-forge packaging.
+- Do not run `conda update --all` inside a pinned production environment without exporting a backup `environment.yml` first.
