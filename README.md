@@ -33,12 +33,12 @@ conda env export --from-history > environment.yml
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md).
 
-| Dimension | `conda-handbook` | Ad-hoc Scripts | Heavyweight Platforms | Manual Workflow |
+| Dimension | `conda-handbook` | `pixi` | `micromamba` | `uv` |
 | :--- | :---: | :---: | :---: | :---: |
-| Offline deterministic execution | Yes | Partial | No (cloud/JVM) | No |
-| Zero heavyweight runtime deps | Yes | Yes | No | N/A |
-| Structured verification / tests | Yes | Rarely | Complex setup | Error-prone |
-| Local CI / reproducible output | Yes | Unreliable | Vendor-locked | Manual |
+| Compact offline Conda cheat sheet | Yes | Docs site | Docs site | Docs site |
+| Mixed C / CUDA / R / Fortran | Documents it | Yes (`conda-forge`) | Yes | Wheels only |
+| Automatic lockfile | Notes `--from-history` | Built-in (`pixi.lock`) | Optional | Built-in (`uv.lock`) |
+| Zero-egress reference | Yes | Local CLI | Local CLI | Local CLI |
 
 ## Install Miniconda
 

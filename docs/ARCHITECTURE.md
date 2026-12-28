@@ -1,80 +1,105 @@
-# Architecture — conda-handbook
+# Architecture: `conda-handbook` (Heritage Reference)
 
-## Overview
+`conda-handbook` is a compact, offline command reference and cheat sheet for managing **Conda**, **Miniconda**, **Anaconda**, **Mamba**, and **conda-forge** environments, channels, packages, and builds. It includes a visual cheat sheet (`conda_world_cheatsheet.png`), a runnable quickstart (`examples/quickstart.py`), and modern 2026 migration pointers toward **Pixi** and **uv**.
 
-`conda-handbook` is structured as a modular, locally verifiable heritage repository following strict separation between data ingestion/parsing, deterministic core logic, and output serialization/reporting.
-
-## System Pipeline
+## Reference Structure (ASCII Layout)
 
 ```text
-+--------------------+     +-----------------------+     +----------------------+
-|   Inputs / Specs   | --> |   Core Logic / Parse  | --> |  Verified Outputs    |
-| (files, args, API) |     | (deterministic rules) |     | (JSON, CSV, CLI/MCP) |
-+--------------------+     +-----------------------+     +----------------------+
-                                       |
-                                       v
-                           +-----------------------+
-                           |  Validation & Guards  |
-                           | (bounds, schema, SHA) |
-                           +-----------------------+
++-----------------------------------------------------------------------+
+|  Primary Reference: `README.md` (Conda / Miniconda / Anaconda guide)  |
+|  - Installation (Linux silent mode, Google Colab notebook setup)      |
+|  - Managing Conda, environments, channels, packages & exports         |
+|  - Visual cheat sheet: `conda_world_cheatsheet.png`                   |
++-----------------------------------------------------------------------+
+                                   |
+                                   v
++-----------------------------------------------------------------------+
+|  Verification & Quickstart: `examples/quickstart.py`                  |
+|  - Indexes documented `conda` commands offline with zero network I/O  |
++-----------------------------------------------------------------------+
+                                   |
+                                   v
++-----------------------------------------------------------------------+
+|  Modern 2026 Migration Context: `docs/COMPETITIVE_RESEARCH.md`        |
+|  - Pure Python stacks   -> `uv` (`uv.lock`, PEP 621/723)              |
+|  - Mixed C/CUDA/R stack -> `pixi` (`pixi.lock`, conda-forge + PyPI)   |
+|  - Legacy Conda CI      -> `micromamba` (`libmamba` static binary)    |
++-----------------------------------------------------------------------+
 ```
 
-## Module Responsibilities
+## Repository Contents & Artifacts
 
-| Layer | Responsibility | Failure Boundary |
+| Path | Responsibility | Notes |
 | :--- | :--- | :--- |
-| Input / Parser | Reads local files, CLI flags, or structured payloads | Fails closed on malformed input or missing paths |
-| Core Engine | Applies deterministic domain logic and invariants | Pure functions; no silent exception swallowing |
-| Output / Export | Formats UTF-8 CSV, Markdown, JSON, or MCP responses | Atomic writes and deterministic ordering |
-| Verification | Automated tests and offline quickstart fixtures | CI-reproducible with zero external credentials |
+| `README.md` | Core Conda command reference | Covers installs, env management, updates, and exports |
+| `conda_world_cheatsheet.png` | Visual quick-reference poster | Embedded at top of `README.md` |
+| `examples/quickstart.py` | Offline command indexer | Runnable locally without Conda installed |
+| `docs/ARCHITECTURE.md` | Structural & migration guide | Documents scope, invariants, and FMEA |
+| `docs/COMPETITIVE_RESEARCH.md` | 2024–2026 packaging landscape | Compares Conda, Mamba, Micromamba, Pixi, and `uv` |
 
-## Data Flow & Design Principles
+## Core Reference Invariants
 
-- **Offline-First:** Core functionality executes locally without requiring live third-party services.
-- **Clean Boundaries:** Parsing, computation, and I/O remain decoupled for straightforward unit testing.
-- **Explicit Errors:** Invalid inputs raise descriptive exceptions rather than silently producing corrupted output.
-- **Minimal Dependencies:** Relies on standard library primitives and well-maintained ecosystem packages.
-- **Documentation Sync:** Architecture diagrams and CLI/API tables stay aligned with repository entry points.
+1. **Offline Readability:** Every command snippet is readable and indexable without installing Anaconda or Miniconda.
+2. **History-Clean Exports:** Promotes `conda env export --from-history > environment.yml` for cross-platform reproducibility.
+3. **Clear 2026 Positioning:** Distinguishes when to stay on `conda`/`micromamba` (C/CUDA/Fortran stacks) vs. migrate to `pixi` or `uv`.
+4. **Zero Runtime Dependencies:** Pure Markdown documentation with a lightweight stdlib quickstart.
+5. **Heritage Preservation:** Keeps original Miniconda/Colab and everyday CLI snippets intact.
 
-## Failure Modes & Effects Analysis (AIAG-VDA FMEA)
+## Modern Packaging Workflow Mapping
 
-| ID | Failure Mode | Effect | S | O | D | Action Priority | Mitigation |
-| :--- | :--- | :--- | :-: | :-: | :-: | :-: | :--- |
-| F-01 | Malformed or unexpected input format | Parse error or incorrect output | 7 | 4 | 2 | Medium | Validate schema/inputs up front; fail closed |
-| F-02 | Missing optional runtime dependency | Feature unavailable at runtime | 5 | 4 | 2 | Low | Guard optional imports and provide clear install hint |
-| F-03 | Upstream markup or spec drift | Selector or contract mismatch | 6 | 4 | 3 | Medium | Pin offline test fixtures and surface explicit errors |
-| F-04 | Unbounded resource usage on large input | High latency or memory spike | 6 | 3 | 2 | Low | Enforce explicit timeouts and input size caps |
-| F-05 | Silent exception or partial write | Corrupted output artifact | 8 | 2 | 2 | Low | Propagate errors and avoid partial overwrite |
+| Legacy Conda Command | Micromamba Equivalent | Pixi Equivalent | `uv` Equivalent (Pure Python) |
+| :--- | :--- | :--- | :--- |
+| `conda create -n env python=3.12` | `micromamba create -n env python=3.12` | `pixi init` + `pixi add python=3.12` | `uv init` + `uv python pin 3.12` |
+| `conda install numpy` | `micromamba install numpy` | `pixi add numpy` | `uv add numpy` |
+| `conda env export --from-history` | `micromamba env export` | Automatic `pixi.lock` | Automatic `uv.lock` |
+| `conda activate env` | `micromamba activate env` | `pixi shell` / `pixi run` | `uv run` |
 
-## Extension Points
+## Standards & Binary ABI Reference
 
-- Add new fixture-backed tests under `tests/` whenever introducing parser or engine rules.
-- Keep examples under `examples/` runnable offline so users can verify behavior in under 30 seconds.
-- Document breaking interface changes in `CHANGELOG.md` and update `README.md` Quickstart snippets.
+- **PEP 621:** Project metadata in `pyproject.toml` (`[project]`).
+- **PEP 660:** Standard editable wheel installs (`pip install -e .`).
+- **PEP 723:** Inline script metadata for single-file runnable Python scripts.
+- **`manylinux` (PEP 513/600) & `musllinux` (PEP 656):** Baseline glibc/musl binary wheel portability tags.
+- **`conda-build`:** Builds language-agnostic `.conda` packages bundling non-Python binaries (CUDA, LLVM, MKL, GDAL).
 
-## See Also
+## Performance & Resource Profile
 
-- [README](../README.md)
-- [Competitive Research](COMPETITIVE_RESEARCH.md)
+| Task | Tool | Relative Speed | Lockfile Model |
+| :--- | :--- | :--- | :--- |
+| Solve legacy env | `conda` (`libmamba`) | Fast | Optional (`conda-lock`) |
+| Minimal CI container | `micromamba` | Very fast (static C++) | Optional (`conda-lock`) |
+| Project-local conda-forge | `pixi` (`rattler`/Rust) | Blazing fast | Built-in (`pixi.lock`) |
+| Project-local PyPI | `uv` (Rust) | Extremely fast | Built-in (`uv.lock`) |
 
-## Security & Reliability Checklist
+## AIAG-VDA FMEA (Failure Modes & Effects Analysis)
 
-- Validate all external inputs (paths, CLI flags, XML/HTML payloads, JSON frames) before processing.
-- Reject untrusted path traversal segments and avoid dynamic code evaluation (`eval`/`exec`).
-- Pin explicit timeouts on any optional network operations (`<= 15` seconds by default).
-- Enforce deterministic sorting when emitting CSV, JSON, or Markdown artifacts to prevent noisy diffs.
-- Never embed credentials, tokens, or personal data in fixtures, logs, or committed configuration files.
+| # | Failure Mode | Effect | S | O | D | RPN | Mitigation |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | Mixing `defaults` and `conda-forge` channels | Solver conflicts / ABI mismatch | 7 | 4 | 3 | 84 | Prefer explicit `-c conda-forge` |
+| 2 | Full `conda env export` without `--from-history` | OS-locked unportable YAML | 6 | 4 | 2 | 48 | Quickstart uses `--from-history` |
+| 3 | Deprecated `repo.continuum.io` URL in Colab snippet | Download failure | 5 | 3 | 2 | 30 | Documented heritage snippet; prefer `repo.anaconda.com` or `micromamba` |
+| 4 | Old Python pin (`python=3.9`) in example | EOL runtime warning | 5 | 3 | 2 | 30 | Quickstart highlights `python=3.12` |
+| 5 | Using Conda for pure-Python greenfield apps | Slower CI & heavy base image | 4 | 4 | 2 | 32 | Recommend `uv` for pure-Python stacks |
+| 6 | Installing via `pip` into global `base` env | Broken Conda solver state | 7 | 3 | 3 | 63 | Always isolate in named/project envs |
 
-## Troubleshooting Matrix
+## Security & Operational Boundaries
 
-| Symptom | Likely Cause | Resolution |
-| :--- | :--- | :--- |
-| ImportError on optional dependency | Extra not installed in active venv | Install optional extra or run pure-stdlib fallback |
-| Unexpected empty output | Input file empty or format mismatch | Run bundled quickstart fixture to verify parser |
-| Test failure after local edit | Behavior drift or broken contract | Inspect `pytest -q` traceback and restore invariant |
-| Slow execution on large file | Unbounded input or missing Rust build | Build optional Rust core or split large batch |
+- **Documentation Only:** Contains no credentials, tokens, or network daemons.
+- **Zero Egress:** Indexing and reading `README.md` via `examples/quickstart.py` requires no network access.
+- **Non-Goals:** `conda-handbook` is not a package manager executable, not a replacement for official `conda`/`conda-forge` docs, and not a CI action.
 
-## Changelog & Versioning Guidance
+## Quick Verification Commands
+```bash
+python examples/quickstart.py
+```
 
-- Follow Semantic Versioning (`MAJOR.MINOR.PATCH`) for CLI flags, public Python APIs, and output schemas.
-- Document every breaking change in `CHANGELOG.md` before tagging a release.
+## Migration Highlights (2024–2026)
+- `pixi init --import environment.yml` converts legacy Conda YAMLs directly into `pixi.toml` + `pixi.lock`.
+- `mamba-org/setup-micromamba`, `prefix-dev/setup-pixi`, and `astral-sh/setup-uv` are the standard GitHub Actions setup steps.
+- See `docs/COMPETITIVE_RESEARCH.md` for full primary citations.
+
+## Summary of Design Goals
+- Compact, searchable everyday Conda CLI reference.
+- Clean visual cheat sheet (`conda_world_cheatsheet.png`).
+- Honest 2026 framing guiding new projects to `pixi` or `uv`.
+- Zero runtime dependencies.
